@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Keuangan Sidqy</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f6fa 0%, #eef2ff 100%); color: #1e293b; transition: background 0.3s ease; }
+        body.dark-mode { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #e2e8f0; }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        .animate-slide-in-left { animation: slideInLeft 0.3s ease-out forwards; }
+        .animate-slide-in-right { animation: slideInRight 0.3s ease-out forwards; }
+
+        .app-wrapper { display: grid; grid-template-columns: 260px 1fr; height: 100vh; gap: 0; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow-y: auto; box-shadow: 2px 0 8px rgba(0, 0, 0, 0.03); transition: transform 0.3s ease; z-index: 100; }
+        .dark-mode .sidebar { background: #1e293b; border-right-color: #334155; }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; }
+        .dark-mode .sidebar-header { border-bottom-color: #334155; }
+        .sidebar-logo { width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 20px; flex-shrink: 0; }
+        .sidebar-title { font-weight: 700; font-size: 16px; color: #1e293b; line-height: 1.2; }
+        .dark-mode .sidebar-title { color: #f1f5f9; }
+        .sidebar-subtitle { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+        .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 500; color: #64748b; transition: all 0.3s ease; border-left: 3px solid transparent; background: transparent; border: none; text-align: left; width: 100%; }
+        .nav-item:hover { background: #f1f5f9; color: #3b82f6; }
+        .dark-mode .nav-item:hover { background: #334155; color: #60a5fa; }
+        .nav-item.active { background: #eff6ff; color: #3b82f6; border-left-color: #3b82f6; }
+        .dark-mode .nav-item.active { background: #1e3a8a; color: #60a5fa; border-left-color: #60a5fa; }
+        .nav-icon { width: 20px; height: 20px; flex-shrink: 0; }
+        .sidebar-footer { padding: 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; }
+        .dark-mode .sidebar-footer { border-top-color: #334155; }
+        .theme-toggle { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #e2e8f0; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.3s ease; }
+        .dark-mode .theme-toggle { background: #334155; border-color: #475569; }
+        .theme-toggle:hover { background: #f1f5f9; }
+
+        /* Main content */
+        .main-content { display: flex; flex-direction: column; overflow: hidden; }
+        .header { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15); flex-wrap: wrap; }
+        .header-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
+        .burger-menu { display: none; width: 40px; height: 40px; background: rgba(255, 255, 255, 0.2); border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 24px; align-items: center; justify-content: center; }
+        .header-greeting { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .header-hello { font-size: 14px; opacity: 0.9; }
+        .header-date { font-size: 12px; opacity: 0.8; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .header-btn { width: 40px; height: 40px; border-radius: 8px; background: rgba(255, 255, 255, 0.2); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.3s ease; }
+        .header-btn:hover { background: rgba(255, 255, 255, 0.3); transform: scale(1.05); }
+
+        .content-area { flex: 1; overflow-y: auto; padding: 24px; }
+        .content-container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+        .tab-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; background: white; padding: 12px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+        .dark-mode .tab-nav { background: #1e293b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+        .tab-btn { padding: 12px 16px; border: none; border-radius: 10px; background: transparent; color: #64748b; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+        .dark-mode .tab-btn { color: #94a3b8; }
+        .tab-btn:hover { background: #f1f5f9; color: #3b82f6; }
+        .dark-mode .tab-btn:hover { background: #334155; color: #60a5fa; }
+        .tab-btn.active { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); transition: all 0.3s ease; display: flex; flex-direction: column; gap: 12px; }
+        .dark-mode .card { background: #1e293b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(59, 130, 246, 0.15); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; }
+        .card-label { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; flex-shrink: 0; }
+        .card-value { font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+        .dark-mode .card-value { color: #f1f5f9; }
+        .card-subtitle { font-size: 12px; color: #cbd5e1; }
+
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+        .chart-container { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); display: flex; flex-direction: column; gap: 16px; }
+        .dark-mode .chart-container { background: #1e293b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+        .chart-title { font-size: 16px; font-weight: 700; color: #1e293b; }
+        .dark-mode .chart-title { color: #f1f5f9; }
+        .chart-canvas { flex: 1; position: relative; height: 300px; }
+
+        .form-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); }
+        .dark-mode .form-card { background: #1e293b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+        .form-title { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 20px; }
+        .dark-mode .form-title { color: #f1f5f9; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-label { font-size: 13px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dark-mode .form-label { color: #cbd5e1; }
+        .form-input, .form-select, .form-textarea { padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: 'Inter', sans-serif; background: white; color: #1e293b; transition: all 0.3s ease; }
+        .dark-mode .form-input, .dark-mode .form-select, .dark-mode .form-textarea { background: #334155; border-color: #475569; color: #f1f5f9; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .form-hint { font-size: 12px; color: #3b82f6; font-weight: 600; }
+        .form-button-group { display: flex; gap: 12px; margin-top: 20px; }
+
+        .btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; flex: 1; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4); }
+        .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .dark-mode .btn-secondary { background: #334155; color: #cbd5e1; border-color: #475569; }
+        .btn-secondary:hover { background: #e2e8f0; color: #1e293b; }
+        .dark-mode .btn-secondary:hover { background: #475569; color: #f1f5f9; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4); }
+        .btn-small { padding: 8px 16px; font-size: 12px; }
+
+        .table-container { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); overflow-x: auto; }
+        .dark-mode .table-container { background: #1e293b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+        .table-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 16px; }
+        .dark-mode .table-title { color: #f1f5f9; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8fafc; }
+        .dark-mode thead { background: #0f172a; }
+        th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; }
+        .dark-mode th { color: #94a3b8; border-bottom-color: #334155; }
+        td { padding: 16px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #1e293b; }
+        .dark-mode td { color: #e2e8f0; border-bottom-color: #334155; }
+        tbody tr:hover { background: #f8fafc; }
+        .dark-mode tbody tr:hover { background: #334155; }
+
+        .budget-item { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #f8fafc; border-radius: 12px; animation: fadeIn 0.3s ease-out; }
+        .dark-mode .budget-item { background: #334155; }
+        .budget-header { display: flex; justify-content: space-between; align-items: center; }
+        .budget-name { font-weight: 600; color: #1e293b; }
+        .dark-mode .budget-name { color: #f1f5f9; }
+        .budget-remaining { font-size: 13px; font-weight: 600; color: #3b82f6; }
+        .progress-bar { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+        .dark-mode .progress-bar { background: #475569; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%); border-radius: 3px; transition: width 0.5s ease-out; }
+        .progress-stats { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; }
+        .dark-mode .progress-stats { color: #94a3b8; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 20px; padding: 24px; max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); animation: slideInRight 0.3s ease-out; }
+        .dark-mode .modal-content { background: #1e293b; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .modal-title { font-size: 18px; font-weight: 700; color: #1e293b; }
+        .dark-mode .modal-title { color: #f1f5f9; }
+        .modal-close { width: 32px; height: 32px; border: none; background: transparent; cursor: pointer; font-size: 20px; color: #64748b; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .modal-close:hover { color: #1e293b; transform: scale(1.1); }
+        .dark-mode .modal-close { color: #94a3b8; }
+        .dark-mode .modal-close:hover { color: #f1f5f9; }
+        .modal-body { margin-bottom: 20px; }
+        .modal-footer { display: flex; gap: 12px; }
+
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); z-index: 1001; animation: slideInRight 0.3s ease-out; font-size: 14px; font-weight: 500; }
+        .toast.hidden { display: none; }
+        
+        .hidden { display: none !important; }
+
+        .badge { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; gap: 6px; }
+        .badge-income { background: #dcfce7; color: #166534; }
+        .dark-mode .badge-income { background: #064e3b; color: #86efac; }
+        .badge-expense { background: #fee2e2; color: #991b1b; }
+        .dark-mode .badge-expense { background: #7f1d1d; color: #fca5a5; }
+        .badge-wallet-bank { background: #e0e7ff; color: #3730a3; }
+        .dark-mode .badge-wallet-bank { background: #312e81; color: #c7d2fe; }
+        .badge-wallet-cash { background: #fef3c7; color: #92400e; }
+        .dark-mode .badge-wallet-cash { background: #78350f; color: #fde047; }
+
+        .amount-positive { color: #16a34a; font-weight: 600; }
+        .amount-negative { color: #dc2626; font-weight: 600; }
+        .amount-neutral { color: #1e293b; font-weight: 600; }
+        .dark-mode .amount-neutral { color: #f1f5f9; }
+
+        .empty-state { text-align: center; padding: 48px 24px; color: #94a3b8; }
+        .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state-text { font-size: 14px; }
+
+        @media (max-width: 1024px) {
+            .app-wrapper { grid-template-columns: 1fr; }
+            .sidebar { position: absolute; left: 0; top: 0; height: 100vh; width: 260px; transform: translateX(-100%); transition: transform 0.3s ease; }
+            .sidebar.active { transform: translateX(0); box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1); }
+            .burger-menu { display: flex; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .content-area { padding: 16px; }
+            .content-container { gap: 16px; }
+            .header { flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
+            .header-left { gap: 12px; }
+            .header-actions { width: 100%; justify-content: flex-end; }
+            .cards-grid { grid-template-columns: 1fr; gap: 16px; }
+            .form-grid { grid-template-columns: 1fr; gap: 12px; }
+            .modal-content { max-width: 90%; }
+        }
+  </style>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   
+   <aside class="sidebar">
+    <div class="sidebar-header">
+     <div class="sidebar-logo">💳</div>
+     <div>
+      <div class="sidebar-title">Monitoring Keuangan</div>
+      <div class="sidebar-subtitle">Sidqy</div>
+     </div>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="setActiveNav(this); showTab('dashboard', event)" data-tab="dashboard"> <span class="nav-icon">📊</span> <span>Dashboard</span> </button> 
+        <button class="nav-item" onclick="setActiveNav(this); showTab('transactions', event)" data-tab="transactions"> <span class="nav-icon">💰</span> <span>Transaksi</span> </button> 
+        <button class="nav-item" onclick="setActiveNav(this); showTab('budget', event)" data-tab="budget"> <span class="nav-icon">📈</span> <span>Budget</span> </button> 
+        <button class="nav-item" onclick="setActiveNav(this); showTab('analytics', event)" data-tab="analytics"> <span class="nav-icon">📉</span> <span>Analytics</span> </button> 
+        <button class="nav-item" onclick="showModal('settings-modal')" data-tab="settings"> <span class="nav-icon">⚙️</span> <span>Pengaturan</span> </button> 
+        <button class="nav-item" onclick="exportPDF()"> <span class="nav-icon">📄</span> <span>Export PDF</span> </button>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="theme-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode"> <span id="theme-icon">🌙</span> </button>
+    </div>
+   </aside>
+   
+   <div class="main-content">
+    
+    <header class="header">
+     <div class="header-left">
+        <button class="burger-menu" onclick="toggleSidebar()">☰</button>
+      <div class="header-greeting">
+       <div class="header-hello" id="greeting">Hi, User</div>
+       <div class="header-date" id="current-date">-</div>
+      </div>
+     </div>
+     <div class="header-actions">
+        <button class="header-btn" onclick="showModal('settings-modal')" title="Pengaturan"> ⚙️ </button> 
+        <button class="header-btn" onclick="exportPDF()" title="Export PDF"> 📥 </button>
+     </div>
+    </header>
+    
+    <div class="content-area">
+     <div class="content-container">
+        
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('dashboard', event)"> 📊 Dashboard </button> 
+        <button class="tab-btn" onclick="showTab('transactions', event)"> 💰 Transaksi </button> 
+        <button class="tab-btn" onclick="showTab('budget', event)"> 📈 Budget </button> 
+        <button class="tab-btn" onclick="showTab('analytics', event)"> 📉 Analytics </button>
+      </div>
+      
+      <div id="dashboard-tab" class="tab-content animate-fade-in">
+        <div class="cards-grid">
+        <div class="card">
+         <div class="card-header"><span class="card-label">Total Keseluruhan</span>
+          <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)">💰</div>
+         </div>
+         <div class="card-value amount-neutral" id="card-balance">Rp 0</div>
+         <div class="card-subtitle">Gabungan semua dompet</div>
+        </div>
+        
+        <div class="card">
+         <div class="card-header"><span class="card-label">Di Rekening</span>
+          <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)">💳</div>
+         </div>
+         <div class="card-value amount-neutral" id="card-rekening">Rp 0</div>
+         <div class="card-subtitle">Saldo Bank / Digital</div>
+        </div>
+
+        <div class="card">
+         <div class="card-header"><span class="card-label">Cash / Tunai</span>
+          <div class="card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)">💵</div>
+         </div>
+         <div class="card-value amount-neutral" id="card-cash">Rp 0</div>
+         <div class="card-subtitle">Uang Fisik</div>
+        </div>
+
+        <div class="card">
+         <div class="card-header"><span class="card-label">Pemasukan Bulan Ini</span>
+          <div class="card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)">📈</div>
+         </div>
+         <div class="card-value amount-positive" id="card-income">Rp 0</div>
+        </div>
+
+        <div class="card">
+         <div class="card-header"><span class="card-label">Pengeluaran Bulan Ini</span>
+          <div class="card-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%)">📉</div>
+         </div>
+         <div class="card-value amount-negative" id="card-expense">Rp 0</div>
+        </div>
+       </div>
+       
+       <div class="charts-grid">
+        <div class="chart-container">
+         <h3 class="chart-title">Income vs Expense</h3>
+         <div class="chart-canvas"><canvas id="income-expense-chart"></canvas></div>
+        </div>
+        <div class="chart-container">
+         <h3 class="chart-title">Pengeluaran per Kategori</h3>
+         <div class="chart-canvas"><canvas id="expense-pie-chart"></canvas></div>
+        </div>
+       </div>
+       
+       <div class="chart-container">
+        <h3 class="chart-title">Status Budget Kategori</h3>
+        <div id="budget-progress-container" style="display: flex; flex-direction: column; gap: 12px;">
+         <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-text">Belum ada kategori dengan budget</div>
+         </div>
+        </div>
+       </div>
+      </div>
+      
+      <div id="transactions-tab" class="tab-content hidden">
+        <div class="form-card animate-fade-in">
+        <h2 class="form-title">Tambah Transaksi Baru</h2>
+        <form id="transaction-form" onsubmit="addTransaction(event)">
+         <div class="form-grid">
+          <div class="form-group"><label class="form-label">Tanggal</label> <input type="date" id="txn-date" class="form-input" required></div>
+          <div class="form-group"><label class="form-label">Jenis</label> 
+            <select id="txn-type" class="form-select" required> 
+                <option value="income">Pemasukan</option> 
+                <option value="expense">Pengeluaran</option> 
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Sumber Dana</label> 
+            <select id="txn-wallet" class="form-select" required> 
+                <option value="rekening">Rekening</option> 
+                <option value="cash">Cash (Tunai)</option> 
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Kategori</label> 
+            <select id="txn-category" class="form-select" required> 
+                <option value="">Pilih Kategori</option> 
+            </select>
+          </div>
+         </div>
+         <div class="form-grid">
+          <div class="form-group"><label class="form-label">Nominal</label> <input type="text" id="txn-amount" class="form-input" placeholder="0" required>
+           <div class="form-hint" id="txn-amount-preview">Rp 0</div>
+          </div>
+          <div class="form-group"><label class="form-label">Keterangan</label> <input type="text" id="txn-description" class="form-input" placeholder="Opsional"></div>
+         </div>
+         <div class="form-button-group">
+            <button type="submit" class="btn btn-primary">Tambah Transaksi</button>
+         </div>
+        </form>
+       </div>
+       
+       <div class="form-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px;">
+            <label class="form-label">Filter Bulan:</label> 
+            <select id="filter-month" class="form-select" onchange="filterTransactions()" style="width: auto; flex: 1;"> </select>
+         </div>
+         <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="form-label">Total:</span> 
+            <span id="txn-count" style="font-weight: 600; color: #3b82f6; font-size: 14px;">0</span> 
+            <span class="form-label">transaksi</span>
+         </div>
+        </div>
+       </div>
+       
+       <div class="table-container animate-fade-in">
+        <h3 class="table-title">Riwayat Transaksi</h3>
+        <table>
+         <thead>
+          <tr>
+           <th>Tanggal</th><th>Jenis</th><th>Dompet</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th><th>Aksi</th>
+          </tr>
+         </thead>
+         <tbody id="transactions-tbody">
+          <tr>
+           <td colspan="7" style="text-align: center; color: #94a3b8;">
+            <div class="empty-state">
+             <div class="empty-state-icon">📭</div><div class="empty-state-text">Belum ada transaksi</div>
+            </div>
+           </td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+      
+      <div id="budget-tab" class="tab-content hidden">
+       <div class="form-card animate-fade-in">
+        <h2 class="form-title">Tambah Kategori Baru</h2>
+        <form id="category-form" onsubmit="addCategory(event)">
+         <div class="form-grid">
+          <div class="form-group"><label class="form-label">Nama Kategori</label> <input type="text" id="cat-name" class="form-input" placeholder="Contoh: Bensin" required></div>
+          <div class="form-group"><label class="form-label">Budget Bulanan</label> <input type="text" id="cat-budget" class="form-input" placeholder="0 (opsional)">
+           <div class="form-hint" id="cat-budget-preview">Rp 0</div>
+          </div>
+         </div>
+         <div class="form-button-group">
+            <button type="submit" class="btn btn-primary">Tambah Kategori</button>
+         </div>
+        </form>
+       </div>
+       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        <div id="categories-container">
+         <div class="empty-state">
+          <div class="empty-state-icon">📭</div><div class="empty-state-text">Belum ada kategori</div>
+         </div>
+        </div>
+       </div>
+      </div>
+      
+      <div id="analytics-tab" class="tab-content hidden">
+       <div class="charts-grid">
+        <div class="chart-container">
+         <h3 class="chart-title">Trend 6 Bulan Terakhir</h3>
+         <div class="chart-canvas"><canvas id="trend-chart"></canvas></div>
+        </div>
+        <div class="chart-container">
+         <h3 class="chart-title">Perbandingan Kategori</h3>
+         <div class="chart-canvas"><canvas id="category-chart"></canvas></div>
+        </div>
+       </div>
+       <div class="cards-grid">
+        <div class="card"><div class="card-label">Rata-rata Pemasukan/Bulan</div><div class="card-value amount-positive" id="avg-income">Rp 0</div></div>
+        <div class="card"><div class="card-label">Rata-rata Pengeluaran/Bulan</div><div class="card-value amount-negative" id="avg-expense">Rp 0</div></div>
+        <div class="card"><div class="card-label">Total Transaksi</div><div class="card-value amount-neutral" id="total-txn">0</div></div>
+        <div class="card"><div class="card-label">Total Kategori</div><div class="card-value amount-neutral" id="total-cat">0</div></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  
+  <div id="settings-modal" class="modal">
+   <div class="modal-content animate-slide-in-right">
+    <div class="modal-header">
+     <h3 class="modal-title">Pengaturan</h3><button class="modal-close" onclick="hideModal('settings-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+     <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label">Tanggal Gajian</label> 
+        <input type="number" id="payday-input" class="form-input" min="1" max="31" placeholder="26">
+     </div>
+     <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label">Nominal Gaji</label> 
+        <input type="text" id="salary-input" class="form-input" placeholder="0">
+      <div class="form-hint" id="salary-preview">Rp 0</div>
+     </div>
+     <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label">Nama Pengguna</label> 
+        <input type="text" id="username-input" class="form-input" placeholder="Nama Anda">
+     </div>
+    </div>
+    <div class="modal-footer">
+        <button onclick="saveSalarySettings()" class="btn btn-primary">Simpan Pengaturan</button> 
+        <button onclick="hideModal('settings-modal')" class="btn btn-secondary">Tutup</button>
+    </div>
+   </div>
+  </div>
+  
+  <div id="reset-modal" class="modal">
+   <div class="modal-content animate-slide-in-right">
+    <div class="modal-header">
+     <h3 class="modal-title">Reset Data</h3><button class="modal-close" onclick="hideModal('reset-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+     <p style="color: #64748b; line-height: 1.6;">Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan dan semua transaksi, kategori, dan pengaturan akan dihapus permanen.</p>
+    </div>
+    <div class="modal-footer">
+        <button onclick="resetAllData()" class="btn btn-danger">Ya, Hapus Semua</button> 
+        <button onclick="hideModal('reset-modal')" class="btn btn-secondary">Batal</button>
+    </div>
+   </div>
+  </div>
+  
+  <div id="toast" class="toast hidden"></div>
+  
+  <script>
+    // ==================== CONFIGURATION ====================
+    // GANTI TEKS DI BAWAH INI DENGAN URL APLIKASI WEB GOOGLE APPS SCRIPT ANDA!
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1M9LBY0Gwz1yNPLO8-BZ7BxpCfkguzCJoSuMnwIz0Ou4skNczwNwZP4O-6DyOXIYcAw/exec';
+
+    const defaultConfig = {
+      app_title: 'FINCHECK',
+      currency_symbol: 'Rp',
+      payday: 26,
+      salary: 0,
+      username: 'User'
+    };
+
+    let config = { ...defaultConfig };
+    let isDarkMode = localStorage.getItem('darkMode') === 'true';
+
+    // Data state
+    let transactions = [];
+    let categories = [];
+    let currentMonth = '';
+
+    // Charts
+    let incomeExpenseChart = null;
+    let expensePieChart = null;
+    let trendChart = null;
+    let categoryChart = null;
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function formatCurrency(amount) {
+      return `${config.currency_symbol} ${Math.floor(amount).toLocaleString('id-ID')}`;
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr + 'T00:00:00');
+      return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatMonthYear(monthStr) {
+      const [year, month] = monthStr.split('-');
+      const date = new Date(year, parseInt(month) - 1);
+      return date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function getCurrentMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ==================== CLOUD DATABASE (GOOGLE SHEETS) ====================
+    async function saveData() {
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+      localStorage.setItem('categories', JSON.stringify(categories));
+      localStorage.setItem('config', JSON.stringify(config));
+
+      if (SCRIPT_URL === 'MASUKKAN_URL_WEB_APP_ANDA_DI_SINI') return;
+
+      showToast('⏳ Menyimpan data ke Cloud...');
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ config: config, categories: categories, transactions: transactions })
+        });
+        showToast('✅ Data berhasil tersimpan di Google Sheets!');
+      } catch (error) {
+        console.error('Error saving to cloud:', error);
+        showToast('❌ Gagal menyimpan ke Cloud. Data tersimpan secara lokal.');
+      }
+    }
+
+    async function loadData() {
+      if (SCRIPT_URL === 'MASUKKAN_URL_WEB_APP_ANDA_DI_SINI') {
+         showToast('⚠️ WARNING: URL Google Sheets belum diatur!');
+         try {
+            transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const savedConfig = JSON.parse(localStorage.getItem('config')) || {};
+            config = { ...defaultConfig, ...savedConfig };
+         } catch(e) {}
+         return;
+      }
+
+      showToast('⏳ Mengunduh data dari Google Sheets...');
+      try {
+        const response = await fetch(SCRIPT_URL);
+        const data = await response.json();
+        
+        config = { ...defaultConfig, ...data.config };
+        categories = data.categories || [];
+        transactions = data.transactions || [];
+        showToast('✅ Data Cloud berhasil dimuat!');
+      } catch (error) {
+        console.error('Error loading from cloud:', error);
+        showToast('❌ Gagal mengunduh data. Menggunakan data lokal (Offline Mode).');
+        try {
+            transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const savedConfig = JSON.parse(localStorage.getItem('config')) || {};
+            config = { ...defaultConfig, ...savedConfig };
+        } catch(e) {}
+      }
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    function showTab(tabName, event = null) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const targetTab = document.getElementById(`${tabName}-tab`);
+      if(targetTab) targetTab.classList.remove('hidden');
+
+      if (event && event.target) {
+        const btn = event.target.closest('.tab-btn') || event.target.closest('.nav-item');
+        if (btn && btn.classList.contains('tab-btn')) btn.classList.add('active');
+      }
+
+      if (tabName === 'dashboard') updateDashboard();
+      else if (tabName === 'transactions') renderTransactions();
+      else if (tabName === 'budget') renderBudget();
+      else if (tabName === 'analytics') renderAnalytics();
+    }
+
+    function setActiveNav(btn) {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      if(btn) btn.classList.add('active');
+      if (window.innerWidth < 1024) {
+        document.querySelector('.sidebar').classList.remove('active');
+      }
+    }
+
+    // ==================== DASHBOARD & CALCULATION ====================
+    function updateDashboard() {
+      const totalBalance = calculateBalance();
+      const rekeningBalance = calculateBalance('rekening');
+      const cashBalance = calculateBalance('cash');
+      const income = calculateMonthIncome(currentMonth);
+      const expense = calculateMonthExpense(currentMonth);
+
+      document.getElementById('card-balance').textContent = formatCurrency(totalBalance);
+      document.getElementById('card-rekening').textContent = formatCurrency(rekeningBalance);
+      document.getElementById('card-cash').textContent = formatCurrency(cashBalance);
+      document.getElementById('card-income').textContent = formatCurrency(income);
+      document.getElementById('card-expense').textContent = formatCurrency(expense);
+
+      updateCharts();
+      updateBudgetProgress();
+    }
+
+    function calculateBalance(walletType = null) {
+      let balance = 0;
+      transactions.forEach(t => {
+        const tWallet = t.wallet || 'rekening'; 
+        if (!walletType || tWallet === walletType) {
+          if (String(t.type).trim().toLowerCase() === 'income') balance += Number(t.amount);
+          else if (String(t.type).trim().toLowerCase() === 'expense') balance -= Number(t.amount);
+        }
+      });
+      return balance;
+    }
+
+    function calculateMonthIncome(month) {
+      return transactions
+        .filter(t => String(t.date || '').replace(/'/g, '').trim().startsWith(month) && String(t.type || '').trim().toLowerCase() === 'income')
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    }
+
+    function calculateMonthExpense(month) {
+      return transactions
+        .filter(t => String(t.date || '').replace(/'/g, '').trim().startsWith(month) && String(t.type || '').trim().toLowerCase() === 'expense')
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    }
+
+    function calculateCategoryExpense(catId) {
+      return transactions
+        .filter(t => {
+          const txnDate = String(t.date || "").replace(/'/g, '').trim();
+          const txnCatId = String(t.categoryId || "").trim();
+          const txnType = String(t.type || "").trim().toLowerCase();
+          const targetCatId = String(catId).trim();
+
+          const isThisMonth = txnDate.startsWith(currentMonth);
+          const isMatchCategory = txnCatId === targetCatId;
+          const isExpense = txnType === 'expense';
+
+          return isThisMonth && isMatchCategory && isExpense;
+        })
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    }
+
+    function updateCharts() {
+      updateIncomeExpenseChart();
+      updateExpensePieChart();
+    }
+
+    function updateIncomeExpenseChart() {
+      const canvas = document.getElementById('income-expense-chart');
+      const months = [];
+      const incomes = [];
+      const expenses = [];
+
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        months.push(date.toLocaleDateString('id-ID', { month: 'short' }));
+        incomes.push(calculateMonthIncome(key));
+        expenses.push(calculateMonthExpense(key));
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (incomeExpenseChart) incomeExpenseChart.destroy();
+
+      incomeExpenseChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Pemasukan', data: incomes, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Pengeluaran', data: expenses, backgroundColor: '#ef4444', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { callback: (v) => formatCurrency(v) } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function updateExpensePieChart() {
+      const canvas = document.getElementById('expense-pie-chart');
+      const expenseByCategory = {};
+
+      transactions
+        .filter(t => {
+          const cleanDate = String(t.date || "").replace(/'/g, '').trim();
+          const cleanType = String(t.type || "").trim().toLowerCase();
+          return cleanDate.startsWith(currentMonth) && cleanType === 'expense';
+        })
+        .forEach(t => {
+          const cat = categories.find(c => String(c.id).trim() === String(t.categoryId).trim());
+          const name = cat ? cat.name : 'Lainnya';
+          expenseByCategory[name] = (expenseByCategory[name] || 0) + Number(t.amount);
+        });
+
+      const labels = Object.keys(expenseByCategory);
+      const data = Object.values(expenseByCategory);
+
+      if (labels.length === 0) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      canvas.style.display = 'block';
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
+      const ctx = canvas.getContext('2d');
+      if (expensePieChart) expensePieChart.destroy();
+
+      expensePieChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data, backgroundColor: colors.slice(0, labels.length), borderWidth: 0 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } } }
+        }
+      });
+    }
+
+    function updateBudgetProgress() {
+      const container = document.getElementById('budget-progress-container');
+      const categoriesWithBudget = categories.filter(c => Number(c.budget) > 0);
+
+      if (categoriesWithBudget.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">Belum ada kategori dengan budget</div></div>`;
+        return;
+      }
+
+      container.innerHTML = categoriesWithBudget.map(cat => {
+        const spent = calculateCategoryExpense(cat.id);
+        const remaining = Number(cat.budget) - spent;
+        const percentage = Math.min((spent / Number(cat.budget)) * 100, 100);
+        const isWarning = percentage >= 80;
+        const isDanger = percentage >= 100;
+
+        return `
+          <div class="budget-item animate-fade-in">
+            <div class="budget-header">
+              <span class="budget-name">${cat.name}</span>
+              <span class="budget-remaining" style="color: ${isDanger ? '#ef4444' : isWarning ? '#f59e0b' : '#3b82f6'}">
+                ${formatCurrency(remaining)}
+              </span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${percentage}%; background: ${isDanger ? '#ef4444' : isWarning ? '#f59e0b' : '#3b82f6'};"></div>
+            </div>
+            <div class="progress-stats">
+              <span>${formatCurrency(spent)} terpakai</span>
+              <span>Budget: ${formatCurrency(cat.budget)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TRANSACTIONS ====================
+    function renderTransactions() {
+      updateCategorySelect();
+      updateFilterMonth();
+      filterTransactions();
+    }
+
+    function updateCategorySelect() {
+      const select = document.getElementById('txn-category');
+      select.innerHTML = '<option value="">Pilih Kategori</option>' +
+        categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    function updateFilterMonth() {
+      const select = document.getElementById('filter-month');
+      const months = new Set(transactions.map(t => String(t.date || "").replace(/'/g, '').trim().substring(0, 7)));
+      months.add(currentMonth);
+
+      const sorted = Array.from(months).filter(m => m.length === 7).sort().reverse();
+      select.innerHTML = '<option value="all">Semua Bulan</option>' +
+        sorted.map(m => `<option value="${m}">${formatMonthYear(m)}</option>`).join('');
+    }
+
+    function filterTransactions() {
+      const filter = document.getElementById('filter-month').value;
+      let filtered = transactions;
+
+      if (filter !== 'all') {
+        filtered = transactions.filter(t => String(t.date || "").replace(/'/g, '').trim().startsWith(filter));
+      }
+
+      filtered.sort((a, b) => {
+        const dateA = new Date(String(a.date || "").replace(/'/g, '').trim());
+        const dateB = new Date(String(b.date || "").replace(/'/g, '').trim());
+        return dateB - dateA;
+      });
+      
+      document.getElementById('txn-count').textContent = filtered.length;
+
+      const tbody = document.getElementById('transactions-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">Tidak ada transaksi</div></div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const cat = categories.find(c => String(c.id).trim() === String(t.categoryId).trim());
+        const isIncome = String(t.type).trim().toLowerCase() === 'income';
+        const tWallet = String(t.wallet || 'rekening').trim();
+        const isCash = tWallet === 'cash';
+        const cleanDate = String(t.date || "").replace(/'/g, '').trim();
+        
+        return `
+          <tr>
+            <td>${formatDate(cleanDate)}</td>
+            <td><span class="badge ${isIncome ? 'badge-income' : 'badge-expense'}">${isIncome ? 'Pemasukan' : 'Pengeluaran'}</span></td>
+            <td><span class="badge ${isCash ? 'badge-wallet-cash' : 'badge-wallet-bank'}">${isCash ? 'Cash' : 'Rekening'}</span></td>
+            <td>${cat ? cat.name : '-'}</td>
+            <td><span class="amount-${isIncome ? 'positive' : 'negative'}">${isIncome ? '+' : '-'}${formatCurrency(t.amount)}</span></td>
+            <td>${t.description || '-'}</td>
+            <td><button onclick="deleteTransaction('${t.id}')" class="btn btn-small" style="padding: 6px 12px; background: #fee2e2; color: #991b1b;">Hapus</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const amount = parseInt(document.getElementById('txn-amount').value.replace(/\D/g, '')) || 0;
+
+      const txn = {
+        id: generateId(),
+        date: document.getElementById('txn-date').value,
+        type: document.getElementById('txn-type').value,
+        wallet: document.getElementById('txn-wallet').value, 
+        categoryId: document.getElementById('txn-category').value,
+        amount,
+        description: document.getElementById('txn-description').value.trim()
+      };
+
+      transactions.push(txn);
+      saveData();
+      e.target.reset();
+      document.getElementById('txn-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('txn-amount-preview').textContent = 'Rp 0';
+      renderTransactions();
+    }
+
+    function deleteTransaction(id) {
+      if (confirm('Hapus transaksi ini?')) {
+        transactions = transactions.filter(t => String(t.id).trim() !== String(id).trim());
+        saveData();
+        renderTransactions();
+      }
+    }
+
+    // ==================== BUDGET ====================
+    function renderBudget() {
+      const container = document.getElementById('categories-container');
+
+      if (categories.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">Belum ada kategori</div></div>`;
+        return;
+      }
+
+      container.innerHTML = categories.map(cat => {
+        const spent = calculateCategoryExpense(cat.id);
+        const hasBudget = Number(cat.budget) > 0;
+        const remaining = hasBudget ? Number(cat.budget) - spent : 0;
+        const percentage = hasBudget ? Math.min((spent / Number(cat.budget)) * 100, 100) : 0;
+        const isWarning = percentage >= 80;
+        const isDanger = percentage >= 100;
+
+        return `
+          <div class="card animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <h4 style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">${cat.name}</h4>
+                <p style="font-size: 13px; color: #94a3b8;">${hasBudget ? `Budget: ${formatCurrency(cat.budget)}` : 'Tanpa budget'}</p>
+              </div>
+              <button onclick="deleteCategory('${cat.id}')" class="btn btn-small" style="padding: 6px 12px; background: #fee2e2; color: #991b1b;">Hapus</button>
+            </div>
+            ${hasBudget ? `
+              <div style="margin-top: 12px;">
+                <div class="progress-bar" style="margin-bottom: 8px;">
+                  <div class="progress-fill" style="width: ${percentage}%; background: ${isDanger ? '#ef4444' : isWarning ? '#f59e0b' : '#3b82f6'};"></div>
+                </div>
+                <div class="progress-stats">
+                  <span>Terpakai: ${formatCurrency(spent)}</span>
+                  <span style="color: ${isDanger ? '#ef4444' : isWarning ? '#f59e0b' : '#3b82f6'};">Sisa: ${formatCurrency(remaining)}</span>
+                </div>
+              </div>
+            ` : `<p style="font-size: 13px; color: #94a3b8; margin-top: 8px;">Pengeluaran: ${formatCurrency(spent)}</p>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('cat-name').value.trim();
+      const budget = parseInt(document.getElementById('cat-budget').value.replace(/\D/g, '')) || 0;
+
+      if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Kategori dengan nama tersebut sudah ada!');
+        return;
+      }
+
+      categories.push({ id: generateId(), name, budget });
+      saveData();
+      e.target.reset();
+      document.getElementById('cat-budget-preview').textContent = 'Rp 0';
+      renderBudget();
+      updateCategorySelect();
+    }
+
+    function deleteCategory(id) {
+      if (confirm('Hapus kategori ini?')) {
+        categories = categories.filter(c => String(c.id).trim() !== String(id).trim());
+        saveData();
+        renderBudget();
+        updateCategorySelect();
+      }
+    }
+
+    // ==================== ANALYTICS ====================
+    function renderAnalytics() {
+      updateTrendChart();
+      updateCategoryChart();
+      updateAnalyticsStats();
+    }
+
+    function updateTrendChart() {
+      const canvas = document.getElementById('trend-chart');
+      const months = [];
+      const incomes = [];
+      const expenses = [];
+
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const income = calculateMonthIncome(key);
+        const expense = calculateMonthExpense(key);
+
+        months.push(date.toLocaleDateString('id-ID', { month: 'short' }));
+        incomes.push(income);
+        expenses.push(expense);
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (trendChart) trendChart.destroy();
+
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Pemasukan', data: incomes, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#10b981', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 6 },
+            { label: 'Pengeluaran', data: expenses, borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#ef4444', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { callback: (v) => formatCurrency(v) } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function updateCategoryChart() {
+      const canvas = document.getElementById('category-chart');
+      const categoryTotals = {};
+
+      transactions
+        .filter(t => String(t.type).trim().toLowerCase() === 'expense')
+        .forEach(t => {
+          const cat = categories.find(c => String(c.id).trim() === String(t.categoryId).trim());
+          const name = cat ? cat.name : 'Lainnya';
+          categoryTotals[name] = (categoryTotals[name] || 0) + Number(t.amount);
+        });
+
+      const labels = Object.keys(categoryTotals);
+      const data = Object.values(categoryTotals);
+
+      if (labels.length === 0) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      canvas.style.display = 'block';
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const ctx = canvas.getContext('2d');
+      if (categoryChart) categoryChart.destroy();
+
+      categoryChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Total Pengeluaran', data, backgroundColor: colors.slice(0, labels.length), borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { callback: (v) => formatCurrency(v) } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function updateAnalyticsStats() {
+      const months = new Set();
+      transactions.forEach(t => {
+        const cleanDate = String(t.date || "").replace(/'/g, '').trim();
+        if(cleanDate.length >= 7) months.add(cleanDate.substring(0, 7));
+      });
+
+      let totalIncome = 0, totalExpense = 0;
+      months.forEach(month => {
+        totalIncome += calculateMonthIncome(month);
+        totalExpense += calculateMonthExpense(month);
+      });
+
+      const avgMonths = months.size || 1;
+      document.getElementById('avg-income').textContent = formatCurrency(totalIncome / avgMonths);
+      document.getElementById('avg-expense').textContent = formatCurrency(totalExpense / avgMonths);
+      document.getElementById('total-txn').textContent = transactions.length;
+      document.getElementById('total-cat').textContent = categories.length;
+    }
+
+    // ==================== SETTINGS ====================
+    function saveSalarySettings() {
+      const payday = parseInt(document.getElementById('payday-input').value) || 26;
+      const salary = parseInt(document.getElementById('salary-input').value.replace(/\D/g, '')) || 0;
+      const username = document.getElementById('username-input').value.trim() || 'User';
+
+      config.payday = payday;
+      config.salary = salary;
+      config.username = username;
+
+      saveData();
+      document.getElementById('greeting').textContent = `Hi, ${username}`;
+      hideModal('settings-modal');
+      
+      checkAndApplySalary();
+      showTab('dashboard', null);
+    }
+
+    async function resetAllData() {
+      if (confirm('Apakah Anda yakin ingin menghapus SEMUA data di Cloud dan Lokal? Tindakan ini tidak dapat dibatalkan!')) {
+        transactions = [];
+        categories = [];
+        config = { ...defaultConfig };
+        await saveData();
+        localStorage.clear();
+        window.location.reload();
+      }
+    }
+
+    // ==================== MODAL ====================
+    function showModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('active');
+      if (modalId === 'settings-modal') {
+        document.getElementById('payday-input').value = config.payday;
+        document.getElementById('salary-input').value = config.salary;
+        document.getElementById('username-input').value = config.username;
+        const salaryEvent = new Event('input');
+        document.getElementById('salary-input').dispatchEvent(salaryEvent);
+      }
+    }
+
+    function hideModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.remove('active');
+    }
+
+    // ==================== SIDEBAR & THEME ====================
+    function toggleSidebar() {
+      document.querySelector('.sidebar').classList.toggle('active');
+    }
+
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode');
+      document.getElementById('theme-icon').textContent = isDarkMode ? '☀️' : '🌙';
+      localStorage.setItem('darkMode', isDarkMode);
+    }
+
+    // ==================== INPUT HANDLERS ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      ['txn-amount', 'cat-budget', 'salary-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g, '');
+            if (val) this.value = parseInt(val).toLocaleString('id-ID');
+          });
+          el.addEventListener('blur', function() {
+            this.value = this.value.replace(/\D/g, '');
+          });
+        }
+      });
+
+      ['txn-amount-preview', 'cat-budget-preview', 'salary-preview'].forEach(id => {
+        const amountId = id.replace('-preview', '');
+        const el = document.getElementById(amountId);
+        if (el) {
+          el.addEventListener('input', () => {
+            const preview = document.getElementById(id);
+            if (preview) {
+              const val = parseInt(el.value.replace(/\D/g, '')) || 0;
+              preview.textContent = formatCurrency(val);
+            }
+          });
+        }
+      });
+    });
+
+    // ==================== EXPORT PDF ====================
+    function exportPDF() {
+      const element = document.querySelector('.content-container');
+      const opt = {
+        margin: 10, filename: `FINCHECK_Report_${currentMonth}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+      };
+      if (window.html2pdf) {
+        window.html2pdf().set(opt).from(element).save();
+      } else {
+        showToast('Fitur export PDF sedang dimuat...');
+      }
+    }
+
+    // ==================== AUTOMATIC SALARY CHECK ====================
+    function checkAndApplySalary() {
+        if (!config.salary || config.salary <= 0) return;
+
+        const today = new Date();
+        const currentYear = today.getFullYear();
+        const currentMonthIdx = today.getMonth();
+        const currentDay = today.getDate();
+        const payday = config.payday || 26;
+
+        const monthsToCheck = [
+            { year: currentYear, month: currentMonthIdx },
+            { year: currentMonthIdx === 0 ? currentYear - 1 : currentYear, month: currentMonthIdx === 0 ? 11 : currentMonthIdx - 1 }
+        ];
+
+        let isDataUpdated = false;
+
+        monthsToCheck.forEach(({ year, month }) => {
+            if (year === currentYear && month === currentMonthIdx && currentDay < payday) return;
+
+            const monthString = new Date(year, month).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            const expectedDesc = `Gaji Otomatis - ${monthString}`;
+            const isSalaryPaid = transactions.some(t => String(t.description).trim() === expectedDesc);
+
+            if (!isSalaryPaid) {
+                const yyyy = year;
+                const mm = String(month + 1).padStart(2, '0');
+                const dd = String(payday).padStart(2, '0');
+                
+                let salaryCategory = categories.find(c => String(c.name).toLowerCase().trim() === 'gaji');
+                if(!salaryCategory) {
+                    salaryCategory = { id: generateId(), name: 'Gaji', budget: 0 };
+                    categories.push(salaryCategory);
+                }
+
+                transactions.push({
+                    id: generateId(), date: `${yyyy}-${mm}-${dd}`, type: 'income',
+                    wallet: 'rekening',
+                    categoryId: salaryCategory.id, amount: config.salary, description: expectedDesc
+                });
+                isDataUpdated = true;
+            }
+        });
+
+        if (isDataUpdated) {
+            saveData();
+            showToast('✅ Gaji otomatis telah masuk ke Rekening Anda!');
+        }
+    }
+
+    // ==================== INITIALIZATION ====================
+    async function init() {
+      currentMonth = getCurrentMonth();
+      await loadData();
+      checkAndApplySalary();
+
+      document.getElementById('txn-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('greeting').textContent = `Hi, ${config.username || 'User'}`;
+      document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      if (isDarkMode) {
+        document.body.classList.add('dark-mode');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) document.querySelector('.sidebar').classList.remove('active');
+      });
+
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) hideModal(modal.id);
+        });
+      });
+
+      showTab('dashboard', null);
+    }
+
+    init();
+  </script>
+ </body>
+</html>
